@@ -595,6 +595,52 @@ pub fn draw_object(
             draw_arc(cx, top, 40, 52.0, 180.0, 5.0, 180.0, rgb(0xffe45e));
             txt_c(app, "GOAL", cx, top + 250.0, 14.0, rgb(0xffe45e));
         }
+        ObjType::Decor => {
+            // Purely cosmetic props placed by the bundled levels.
+            let col = theme.accent;
+            let base = o.y + TILE;
+            match o.decor_kind {
+                1 => {
+                    // Crystal shard cluster.
+                    let sway = (time * 0.8 + o.x * 0.01).sin() * 3.0;
+                    draw_triangle(
+                        vec2(o.x + 2.0, base),
+                        vec2(o.x + 16.0 + sway, base - 58.0),
+                        vec2(o.x + 24.0, base),
+                        with_alpha(col, 0.16),
+                    );
+                    draw_triangle(
+                        vec2(o.x + 16.0, base),
+                        vec2(o.x + 28.0 + sway, base - 36.0),
+                        vec2(o.x + 36.0, base),
+                        with_alpha(col, 0.12),
+                    );
+                    draw_line(
+                        o.x + 16.0,
+                        base,
+                        o.x + 16.0 + sway,
+                        base - 58.0,
+                        1.5,
+                        with_alpha(col, 0.45),
+                    );
+                }
+                2 => {
+                    // Glowing ring.
+                    let pulse = 1.0 + (time * 1.6 + o.x * 0.02).sin() * 0.08;
+                    draw_circle_lines(o.x + 20.0, base - 34.0, 24.0 * pulse, 1.5, with_alpha(col, 0.28));
+                    draw_circle_lines(o.x + 20.0, base - 34.0, 13.0 * pulse, 1.0, with_alpha(col, 0.2));
+                    draw_circle(o.x + 20.0, base - 34.0, 3.0, with_alpha(col, 0.4));
+                }
+                _ => {
+                    // Floating diamond.
+                    let rot = time * 0.6 + o.x * 0.02;
+                    let bob = (time * 1.2 + o.x * 0.03).sin() * 5.0;
+                    let cy = base - 52.0 + bob;
+                    rect_rot(o.x + 20.0, cy, 16.0, 16.0, rot, with_alpha(col, 0.14));
+                    rect_rot_lines(o.x + 20.0, cy, 16.0, 16.0, rot, 1.5, with_alpha(col, 0.4));
+                }
+            }
+        }
         _ => {}
     }
 }
@@ -605,6 +651,12 @@ pub fn draw_world_objects(app: &App) {
     let theme = w.theme;
     let vis = |x: f32| x > app.cam_x - 200.0 && x < app.cam_x + VW + 200.0;
 
+    // Decorative props go first so they sit behind the gameplay layer.
+    for o in &w.decor {
+        if vis(o.x) {
+            draw_object(app, o, accent, theme, &app.coins, app.practice);
+        }
+    }
     for o in &w.solids {
         if vis(obj_x(o)) {
             draw_object(app, o, accent, theme, &app.coins, app.practice);
@@ -650,6 +702,22 @@ pub fn draw_trail(app: &App) {
     let col = p.mode.color();
     let n = p.trail.len();
     if n == 0 {
+        return;
+    }
+    if p.mode == Mode::Wave {
+        // A smooth, tapering zigzag line like the Geometry Dash wave trail.
+        for i in 1..n {
+            let a = (i as f32 / n as f32) * p.trail[i].life;
+            if a <= 0.01 {
+                continue;
+            }
+            let (x0, y0) = (p.trail[i - 1].x, p.trail[i - 1].y);
+            let (x1, y1) = (p.trail[i].x, p.trail[i].y);
+            let w = 1.0 + 4.0 * (i as f32 / n as f32);
+            draw_line(x0, y0, x1, y1, w * 2.4, with_alpha(col, a * 0.22));
+            draw_line(x0, y0, x1, y1, w, with_alpha(col, a));
+            draw_line(x0, y0, x1, y1, w * 0.4, with_alpha(WHITE, a * 0.75));
+        }
         return;
     }
     for (i, t) in p.trail.iter().enumerate() {
@@ -769,16 +837,18 @@ pub fn draw_player_shape(app: &App) {
             );
         }
         Mode::Wave => {
-            rect_rot(x, y, s * 1.6, s * 1.6, rot + std::f32::consts::FRAC_PI_4, col);
-            rect_rot_lines(
-                x,
-                y,
-                s * 1.6,
-                s * 1.6,
-                rot + std::f32::consts::FRAC_PI_4,
-                2.0,
-                WHITE,
-            );
+            // Geometry Dash style arrowhead pointing along the flight path.
+            let tip = rp(x, y, s * 1.7, 0.0, rot);
+            let back1 = rp(x, y, -s * 1.1, -s * 0.95, rot);
+            let back2 = rp(x, y, -s * 1.1, s * 0.95, rot);
+            let notch = rp(x, y, -s * 0.35, 0.0, rot);
+            draw_triangle(tip, back1, notch, col);
+            draw_triangle(tip, notch, back2, col);
+            draw_line(tip.x, tip.y, back1.x, back1.y, 2.0, WHITE);
+            draw_line(tip.x, tip.y, back2.x, back2.y, 2.0, WHITE);
+            draw_line(back1.x, back1.y, notch.x, notch.y, 1.5, with_alpha(WHITE, 0.7));
+            draw_line(notch.x, notch.y, back2.x, back2.y, 1.5, with_alpha(WHITE, 0.7));
+            draw_circle(x, y, s * 0.42, WHITE);
         }
         Mode::Spider => {
             for dir in [-1.0f32, 1.0] {

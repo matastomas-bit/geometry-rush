@@ -84,22 +84,34 @@ The release binary lands at `%CARGO_TARGET_DIR%\release\geometry-rush.exe`. Copy
 
 ## Level list
 
-| # | ID | Name | Theme | Track |
-|---|----|------|-------|-------|
-| 1 | lvl1 | ... | Neon | CIRCUIT PULSE |
-| 2 | lvl2 | ... | Inferno | INFERNO DRIVE |
-| 3 | lvl3 | ... | Void | VOID SIGNAL |
-| 4 | lvl4 | ... | Toxic | TOXIC GROOVE |
-| 5 | lvl5 | ... | Rose | CRIMSON HEART |
-| 6 | lvl6 | Neon Circuit | Neon | CIRCUIT PULSE |
-| 7 | lvl7 | Toxic Rush | Toxic | TOXIC GROOVE |
-| 8 | lvl8 | Crimson Sky | Rose | CRIMSON HEART |
-| 9 | lvl9 | Hyperdrive | Void | VOID SIGNAL |
+Difficulty rises with every level: more mechanics, tighter wave corridors and
+higher speed portals.
+
+| # | ID | Name | Difficulty | Theme | Track |
+|---|----|------|------------|-------|-------|
+| 1 | lvl1 | Starter Dash | Easy | Neon | CIRCUIT PULSE |
+| 2 | lvl2 | Rocket Run | Normal | Inferno | INFERNO DRIVE |
+| 3 | lvl3 | Gravity Flip | Hard | Void | VOID SIGNAL |
+| 4 | lvl4 | Wave Trial | Harder | Toxic | TOXIC GROOVE |
+| 5 | lvl5 | Final Chaos | Expert | Rose | CRIMSON HEART |
+| 6 | lvl6 | Neon Circuit | Expert+ | Neon | CIRCUIT PULSE |
+| 7 | lvl7 | Toxic Rush | Insane | Toxic | TOXIC GROOVE |
+| 8 | lvl8 | Crimson Sky | Extreme | Inferno | INFERNO DRIVE |
+| 9 | lvl9 | Hyperdrive | Legend | Rose | CRIMSON HEART |
 
 (Themes cycle through Neon → Inferno → Void → Toxic → Rose.)
 
 ## Changelog / Co je nového
 
+- **Full level redesign with a real difficulty curve**: every level was rebuilt
+  around the jump arc of its speed, so spacing is always fair, and the nine
+  levels ramp from a calm cube tutorial to a long mixed-mode gauntlet.
+- **Geometry Dash-style wave**: the wave arrow now points along its flight path,
+  leaves a smooth tapering zigzag trail, and has proper corridor sections
+  (alternating top/bottom gates) that get tighter in later levels.
+- **Mode hints**: entering a portal now shows a short hint (e.g.
+  "WAVE - HOLD = UP / RELEASE = DOWN").
+- **Level decorations** (crystals, rings, floating diamonds) are now rendered.
 - **Fixed camera direction**: the world now scrolls left as the player moves right
   (previously the camera offset sign was inverted, so the scenery appeared to move
   backwards). The camera now locks the player at 30% of the screen width.
@@ -118,5 +130,7 @@ Czech / Čeština:
 
 Toto je nativní desktopová aplikace (Windows .exe) napsaná v Rustu ve stylu Geometry Dash.
 Přidáno více dokončitelných levelů (celkem 9) a šest vlastních syntetizovaných skladeb.
+Levely byly znovu navrženy s postupnou obtížností (Easy → Legend) a wave módem jako v Geometry Dash
+(drž = nahoru, pusť = dolů), včetně koridorů mezi překážkami.
 Ovládání: mezerník/šipka nahoru/W nebo myč k skoku, P pauza, R restart, Esc menu.
 Spuštění: `.\geometry-rush.exe`. Sestavení: `cargo build --release` (viz výše).

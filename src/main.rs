@@ -113,6 +113,21 @@ impl App {
             .iter()
             .position(|a| a == "--screen")
             .and_then(|pos| args.get(pos + 1).cloned());
+        // Debug helper: `--at <tiles>[,<tiles>]` teleports the player before a
+        // screenshot so late sections of a level can be inspected.
+        let at_pos = args
+            .iter()
+            .position(|a| a == "--at")
+            .and_then(|pos| args.get(pos + 1))
+            .and_then(|v| {
+                let mut it = v.split(',');
+                let x = it.next()?.parse::<f32>().ok()?;
+                let y = it
+                    .next()
+                    .and_then(|s| s.parse::<f32>().ok())
+                    .unwrap_or(6.0);
+                Some((x, y))
+            });
 
         let save = SaveData::load();
         let levels = levels::levels();
@@ -208,6 +223,32 @@ impl App {
                 timer = 0.55;
             }
             app.shot_timer = timer;
+            if let Some((ax, ay)) = at_pos {
+                let px = ax * TILE;
+                let mut mode = None;
+                if let Some(w) = &app.world {
+                    for o in &w.portals {
+                        if o.cx < px {
+                            if let Some(m) = o.kind.portal_mode() {
+                                mode = Some(m);
+                            }
+                        }
+                    }
+                    app.cam_x =
+                        (px - VW * 0.30).clamp(0.0, (w.length - VW).max(0.0));
+                }
+                if let Some(p) = &mut app.player {
+                    p.x = px;
+                    p.prev_x = px;
+                    p.y = ay * TILE;
+                    p.vy = 0.0;
+                    if let Some(m) = mode {
+                        p.mode = m;
+                        p.r = m.radius();
+                    }
+                }
+                app.shot_timer = 0.12;
+            }
         } else {
             app.audio.play_music(MusicKind::Menu);
         }

@@ -461,6 +461,10 @@ pub fn update_player(
                 (dt * 10.0).min(1.0),
             );
         }
+        Mode::Wave => {
+            // Point the arrow along the actual flight direction.
+            p.rot = p.vy.atan2(speed.max(1.0));
+        }
         _ => {
             p.rot = lerp(p.rot, 0.0, (dt * 8.0).min(1.0));
         }
@@ -475,7 +479,8 @@ pub fn update_player(
             rot: p.rot,
             life: 1.0,
         });
-        if p.trail.len() > 16 {
+        let max_trail = if p.mode == Mode::Wave { 40 } else { 16 };
+        if p.trail.len() > max_trail {
             p.trail.remove(0);
         }
     }
@@ -551,6 +556,15 @@ fn handle_triggers(
             apply_mode(p, particles, mode);
             ev.sfx.push(Sfx::Portal);
             ev.flash = Some((o.kind.portal_color(), 0.22));
+            ev.toast = Some(match mode {
+                Mode::Wave => "WAVE - HOLD = UP / RELEASE = DOWN".into(),
+                Mode::Ship => "SHIP - HOLD = FLY UP".into(),
+                Mode::Ufo => "UFO - TAP = FLAP".into(),
+                Mode::Ball => "BALL - TAP = FLIP GRAVITY".into(),
+                Mode::Spider => "SPIDER - TAP = TELEPORT".into(),
+                Mode::Robot => "ROBOT - HOLD = HIGHER JUMP".into(),
+                Mode::Cube => "CUBE MODE".into(),
+            });
             particles.burst(
                 o.cx,
                 p.y,
